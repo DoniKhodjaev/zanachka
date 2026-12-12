@@ -1,0 +1,15 @@
+{
+  "name": "Заначка — идеи за 5 минут",
+  "short_name": "Заначка",
+  "description": "Карточки с идеями о кредитовании, финансах, продуктивности и бизнес-книгах с интервальным повторением.",
+  "lang": "ru",
+  "start_url": "./#feed",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

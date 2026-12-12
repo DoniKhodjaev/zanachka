@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Заначка</title>
+<meta name="claude:search" content="Заначка — бесплатное приложение для микрообучения в духе Deepstash: лента коротких карточек с идеями о кредитовании, финансах, продуктивности, мышлении и бизнес-книгах. Карточки можно сохранять в подборки, повторять по интервалам и добавлять свои. Чёрно-белый интерфейс с мятным акцентом, карточки на весь экран.">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Заначка">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#a3a3a3);--line:light-dark(#e7e7e7,#262626);--field:light-dark(#f4f4f4,#181818);--mint:#b8f5d0;--acc:light-dark(#111,#b8f5d0);--accInk:light-dark(#fff,#0b0b0b);--hd:56px;--nv:64px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Onest,Inter,sans-serif;line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px;padding:0 16px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+input,select,textarea{font-size:16px;width:100%;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:11px 14px}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;height:calc(var(--hd) + var(--st));padding-top:var(--st);background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{height:var(--hd);display:flex;align-items:center;gap:12px}
+.brand{font:800 22px Onest,sans-serif;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.brand i{width:22px;height:22px;border-radius:7px;background:var(--mint);display:inline-block}
+.prog{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+.meter{width:72px;height:8px;border-radius:9px;background:var(--field);overflow:hidden}
+.meter b{display:block;height:100%;background:var(--acc);width:0}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand"><i></i>Заначка</div>
+  <div class="prog"><span id="dayTxt">0/5 сегодня</span><span class="meter"><b id="dayBar"></b></span><span id="streakTxt">серия 0</span></div>
+</div></header>
+
+<style>
+main{min-height:calc(100dvh - var(--hd) - var(--nv) - var(--sb) - var(--st))}
+.feed{height:calc(100dvh - var(--hd) - var(--nv) - var(--sb) - var(--st));overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.slide{scroll-snap-align:start;min-height:100%;display:flex;padding:16px 0}
+.card{max-width:720px;width:calc(100% - 32px);margin:auto;display:flex;flex-direction:column;gap:14px;padding:24px 22px 18px;border:1px solid var(--line);border-radius:24px;background:var(--bg)}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);font-weight:500}
+.chip i{width:10px;height:10px;border-radius:50%}
+.card h2{font-size:clamp(26px,6vw,38px);font-weight:800;letter-spacing:-.02em}
+.card .body{margin:0;font-size:17px}
+.act{background:var(--mint);color:#0b2a19;border-radius:16px;padding:14px 16px;font-size:15.5px}
+.act b{display:block;font:700 13px Inter,sans-serif;margin-bottom:2px}
+.src{margin:0;font-size:13px;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.card>.bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.bar button{padding:0 6px;font-size:15px}
+.bar .save{background:var(--acc);color:var(--accInk);font-weight:600}
+.bar .save.on{background:var(--mint);color:#0b2a19}
+.bar .ghost{background:var(--field)}
+
+.empty{padding:48px 0;text-align:center;color:var(--mut)}
+.empty h2{color:var(--ink);font-size:28px;margin-bottom:8px}
+</style>
+<main>
+<section id="v-feed"><div class="feed" id="feed"></div></section>
+
+<style>
+.page{padding-top:20px;padding-bottom:40px}
+.page h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.lead{color:var(--mut);margin:0 0 18px}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:14px 0 24px}
+.tp{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 14px}
+.tp .nm{flex:1;text-align:left;padding:0;min-height:44px;font-weight:600;line-height:1.25}
+.tp .nm small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.tp i{width:12px;height:12px;border-radius:50%;flex:none}
+.tg{min-width:44px;padding:0 10px;background:var(--field);font-size:13px}
+.tg.on{background:var(--acc);color:var(--accInk)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);border-radius:16px;padding:12px 16px;width:100%}
+.item b{font:700 17px/1.25 Onest,sans-serif}
+.item span{font-size:13px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{background:var(--field);font-size:14px}
+.pill.on{background:var(--acc);color:var(--accInk)}
+h3{font-size:20px;margin:28px 0 10px}
+</style>
+<section id="v-explore" class="wrap page" hidden>
+  <h1>Темы</h1>
+  <p class="lead">Отметь темы для ленты. Нажми на название, чтобы открыть все карточки темы.</p>
+  <input id="q" type="search" placeholder="Поиск по всем карточкам" aria-label="Поиск по карточкам">
+  <div id="topicGrid" class="topics"></div>
+  <h3 id="listTitle" hidden></h3>
+  <div id="exList" class="list"></div>
+</section>
+
+<section id="v-stash" class="wrap page" hidden>
+  <h1>Заначка</h1>
+  <p class="lead" id="stashLead">Сохранённые идеи и подборки.</p>
+  <div class="row" id="stashTabs"></div>
+  <div class="row" id="stashTools" style="margin:10px 0 14px"></div>
+  <div id="stashList" class="list"></div>
+
+  <h3>Настройки</h3>
+  <div class="list" id="settings"></div>
+</section>
+
+<style>
+.rv{max-width:720px;margin:0 auto}
+.rv .card{width:100%;min-height:340px}
+.hint{color:var(--mut);font-size:15px;margin:0}
+.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rate button{background:var(--field);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;line-height:1.2;font-weight:600;font-size:14px}
+.rate button small{font-weight:400;color:var(--mut);font-size:12px}
+.rate .g{background:var(--mint);color:#0b2a19}.rate .g small{color:#2c5a40}
+.big{font:800 64px/1 Onest,sans-serif;letter-spacing:-.03em}
+</style>
+<section id="v-review" class="wrap page" hidden>
+  <h1>Повторение</h1>
+  <p class="lead" id="rvLead"></p>
+  <div class="rv" id="rvBox"></div>
+</section>
+
+<section id="v-add" class="wrap page" hidden>
+  <h1 id="addTitle">Своя карточка</h1>
+  <p class="lead">Одна карточка — одна мысль, своими словами. Она попадёт в ленту и на повторение.</p>
+  <form id="addForm" class="list">
+    <label>Тема<select id="fT"></select></label>
+    <label>Заголовок<input id="fTitle" required maxlength="120" placeholder="Например: DSCR считаем помесячно"></label>
+    <label>Суть<textarea id="fBody" required rows="5" maxlength="1200" placeholder="Главная мысль в 2–4 предложениях"></textarea></label>
+    <label>Как применить<input id="fAct" maxlength="300" placeholder="Необязательно"></label>
+    <label>Источник<input id="fSrc" maxlength="160" placeholder="Книга, статья, коллега — необязательно"></label>
+    <div class="row"><button class="pill on" type="submit" id="fSave">Сохранить карточку</button><button class="pill" type="button" id="fCancel" hidden>Отмена</button></div>
+  </form>
+  <h3>Мои карточки</h3>
+  <div id="mineList" class="list"></div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--sb)}
+nav .wrap{height:var(--nv);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:center}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;border-radius:12px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600;position:relative}
+nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{color:var(--ink);background:var(--field)}
+nav a em{position:absolute;top:2px;right:calc(50% - 22px);background:var(--mint);color:#0b2a19;font:700 11px/18px Inter;min-width:18px;height:18px;border-radius:9px;padding:0 5px;font-style:normal}
+body{padding-bottom:calc(var(--nv) + var(--sb))}
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .panel{background:var(--bg);width:100%;max-width:720px;max-height:88dvh;overflow:auto;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + var(--sb))}
+.sheet .panel .card{width:100%;border:0;padding:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nv) + var(--sb) + 12px);z-index:10;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100% - 32px)}
+.toast button{min-height:36px;background:var(--mint);color:#0b2a19;font-weight:600;padding:0 12px}
+.chk{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--line)}
+.chk input{width:22px;height:22px;accent-color:#111}
+</style>
+<nav aria-label="Разделы"><div class="wrap">
+  <a href="#feed" data-v="feed"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Лента</a>
+  <a href="#explore" data-v="explore"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>Темы</a>
+  <a href="#review" data-v="review"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>Повтор<em id="dueBadge" hidden>0</em></a>
+  <a href="#stash" data-v="stash"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Заначка</a>
+  <a href="#add" data-v="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Своя</a>
+</div></nav>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="cards-a.js"></script>
+<script src="cards-b.js"></script>
+<script src="cards-c.js"></script>
+<script src="cards-d.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>fmt(new Date());
+const addDays=(ds,n)=>{const [y,m,d]=ds.split('-').map(Number);return fmt(new Date(y,m-1,d+n))};
+const T=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+const K='zanachka.v1';
+const defaults=()=>({v:1,topics:TOPICS.filter(t=>t.id!=='mine').map(t=>t.id).concat('mine'),saved:{},stashes:[{id:'s0',name:'Главное'}],srs:{},custom:[],seen:{},streak:{n:0,last:''},day:{d:'',ids:[]},goal:5,remind:'08:00',onboarded:false,salt:0});
+let S=defaults();
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(defaults(),JSON.parse(r))}catch(e){}
+let stored=true;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){stored=false}};
+let MAP={};
+const all=()=>CARDS.concat(S.custom);
+const reindex=()=>{MAP={};all().forEach(c=>MAP[c.id]=c)};
+reindex();
+
+/* ---------- helpers ---------- */
+let toastT;
+function toast(msg,btn,fn){const t=$('#toast');t.innerHTML='<span>'+esc(msg)+'</span>'+(btn?'<button type="button">'+esc(btn)+'</button>':'');t.hidden=false;if(btn)t.querySelector('button').onclick=()=>{t.hidden=true;fn()};clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)}
+function openSheet(html){$('#panel').innerHTML=html;$('#sheet').hidden=false}
+function closeSheet(){$('#sheet').hidden=true;$('#panel').innerHTML=''}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+function copy(text){const ok=()=>toast('Скопировано');try{navigator.clipboard.writeText(text).then(ok,()=>fallbackCopy(text))}catch(e){fallbackCopy(text)}}
+function fallbackCopy(text){openSheet('<h2 style="font-size:24px;margin-bottom:10px">Скопируй вручную</h2><textarea rows="8" id="cpy">'+esc(text)+'</textarea><div class="row" style="margin-top:10px"><button class="pill on" data-a="close">Готово</button></div>');const a=$('#cpy');a.focus();a.select()}
+function download(name,text,type){try{const b=new Blob([text],{type});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c};
+
+/* ---------- progress ---------- */
+function markRead(id){
+  if(!S.onboarded&&view==='feed'&&!$('#sheet').hidden)return;
+  if(!S.seen[id])S.seen[id]=today();
+  if(S.day.d!==today())S.day={d:today(),ids:[]};
+  if(!S.day.ids.includes(id)){S.day.ids.push(id);if(S.day.ids.length===S.goal){const y=addDays(today(),-1);if(S.streak.last!==today()){S.streak.n=S.streak.last===y?S.streak.n+1:1;S.streak.last=today()}toast('Цель дня выполнена. Серия: '+S.streak.n+' '+plural(S.streak.n,'день','дня','дней'))}}
+  save();renderTop();
+}
+function streakNow(){const l=S.streak.last;return l===today()||l===addDays(today(),-1)?S.streak.n:0}
+function renderTop(){
+  const n=S.day.d===today()?S.day.ids.length:0;
+  $('#dayTxt').textContent=Math.min(n,S.goal)+'/'+S.goal+' сегодня';
+  $('#dayBar').style.width=Math.min(100,n/S.goal*100)+'%';
+  const s=streakNow();$('#streakTxt').textContent='серия '+s;
+  const d=dueList().length;const b=$('#dueBadge');b.hidden=!d;b.textContent=d;
+}
+
+/* ---------- saving ---------- */
+const isSaved=id=>!!(S.saved[id]&&S.saved[id].length);
+function setSaved(id,arr){
+  if(arr.length){S.saved[id]=arr;if(!S.srs[id])S.srs[id]={e:2.5,i:0,r:0,d:addDays(today(),1)}}
+  else{delete S.saved[id];delete S.srs[id]}
+  save();renderTop();
+  $$('[data-id="'+CSS.escape(id)+'"] .save').forEach(b=>{b.classList.toggle('on',isSaved(id));b.textContent=isSaved(id)?'В заначке':'Сохранить'});
+  if(view==='stash')renderStash();
+}
+function quickSave(id){
+  if(isSaved(id)){stashSheet(id);return}
+  setSaved(id,[S.stashes[0].id]);
+  toast('Сохранено в «'+S.stashes[0].name+'»','Подборка',()=>stashSheet(id));
+}
+function stashSheet(id){
+  const cur=S.saved[id]||[];
+  openSheet('<h2 style="font-size:26px;margin-bottom:6px">Куда сохранить</h2><p class="hint" style="margin-bottom:8px">'+esc(MAP[id].title)+'</p>'+
+  S.stashes.map(s=>'<label class="chk"><input type="checkbox" value="'+esc(s.id)+'"'+(cur.includes(s.id)?' checked':'')+'>'+esc(s.name)+'</label>').join('')+
+  '<div class="row" style="margin:14px 0"><input id="newSt" placeholder="Новая подборка" maxlength="40" style="flex:1"><button class="pill" data-a="newst">Создать</button></div>'+
+  '<div class="row"><button class="pill on" data-a="stdone" data-for="'+esc(id)+'">Готово</button>'+(cur.length?'<button class="pill" data-a="unsave" data-for="'+esc(id)+'">Убрать из заначки</button>':'')+'</div>');
+}
+function newStash(name){name=(name||'').trim();if(!name)return null;const s={id:'s'+Date.now().toString(36),name:name.slice(0,40)};S.stashes.push(s);save();return s}
+
+/* ---------- card markup ---------- */
+function cardHTML(c,mode){
+  const t=T[c.t]||T.mine;const sv=isSaved(c.id);
+  return '<article class="card" data-id="'+esc(c.id)+'"><div class="chip"><i style="background:'+t.color+'"></i>'+esc(t.name)+'</div><h2>'+esc(c.title)+'</h2><p class="body">'+esc(c.body)+'</p>'+
+  (c.act?'<div class="act"><b>Как применить</b>'+esc(c.act)+'</div>':'')+(c.src?'<p class="src">'+esc(c.src)+'</p>':'')+
+  '<div class="bar"><button class="save'+(sv?' on':'')+'" data-a="save">'+(sv?'В заначке':'Сохранить')+'</button><button class="ghost" data-a="copy">Копировать</button>'+
+  (mode==='feed'?'<button class="ghost next" data-a="next">Дальше</button>':'<button class="ghost next" data-a="close">Закрыть</button>')+'</div></article>';
+}
+const itemHTML=c=>'<button class="item" data-open="'+esc(c.id)+'"><b>'+esc(c.title)+'</b><span>'+esc((T[c.t]||T.mine).name)+(isSaved(c.id)?' · в заначке':'')+'</span></button>';
+
+/* ---------- feed ---------- */
+let feedList=[],feedPos=0;
+const feed=$('#feed');
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.6){const id=e.target.querySelector('.card').dataset.id;markRead(id);if(e.target===feed.lastElementChild)moreFeed()}})},{root:feed,threshold:[.6]});
+function buildFeed(){
+  const pool=all().filter(c=>S.topics.includes(c.t));
+  const r=rng(hash(today()+':'+S.salt));
+  feedList=shuffle(pool.filter(c=>!S.seen[c.id]),r).concat(shuffle(pool.filter(c=>S.seen[c.id]),r));
+  feedPos=0;feed.innerHTML='';feed.scrollTop=0;
+  if(!feedList.length){feed.innerHTML='<div class="wrap empty"><h2>Лента пуста</h2><p>Выбери хотя бы одну тему.</p><a class="pill on" href="#explore" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;text-decoration:none;background:var(--acc);color:var(--accInk)">К темам</a></div>';return}
+  moreFeed();
+}
+function moreFeed(){
+  const chunk=feedList.slice(feedPos,feedPos+15);feedPos+=chunk.length;
+  if(!chunk.length){if(!feed.querySelector('.endslide'))feed.insertAdjacentHTML('beforeend','<div class="slide endslide"><div class="wrap empty"><h2>Ты пролистал всё</h2><p>Можно перемешать заново или добавить свои карточки.</p><button class="pill on" data-a="reshuffle">Перемешать</button></div></div>');return}
+  feed.insertAdjacentHTML('beforeend',chunk.map(c=>'<div class="slide">'+cardHTML(c,'feed')+'</div>').join(''));
+  [...feed.children].slice(-chunk.length).forEach(el=>io.observe(el));
+}
+document.addEventListener('keydown',e=>{
+  if(view!=='feed'||!$('#sheet').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(e.key==='ArrowDown'||e.key==='j'){e.preventDefault();feed.scrollBy({top:feed.clientHeight,behavior:'smooth'})}
+  if(e.key==='ArrowUp'||e.key==='k'){e.preventDefault();feed.scrollBy({top:-feed.clientHeight,behavior:'smooth'})}
+  if(e.key==='s'){const el=[...feed.children].find(x=>Math.abs(x.offsetTop-feed.scrollTop)<40);const c=el&&el.querySelector('.card');if(c)quickSave(c.dataset.id)}
+});
+
+/* ---------- explore ---------- */
+let exTopic=null;
+function renderExplore(){
+  const cnt={};all().forEach(c=>cnt[c.t]=(cnt[c.t]||0)+1);
+  $('#topicGrid').innerHTML=TOPICS.map(t=>{const on=S.topics.includes(t.id);return '<div class="tp"><i style="background:'+t.color+'"></i><button class="nm" data-topic="'+t.id+'">'+esc(t.name)+'<small>'+(cnt[t.id]||0)+' '+plural(cnt[t.id]||0,'карточка','карточки','карточек')+'</small></button><button class="tg'+(on?' on':'')+'" data-tog="'+t.id+'" aria-pressed="'+on+'" aria-label="Показывать в ленте">'+(on?'В ленте':'Скрыта')+'</button></div>'}).join('');
+  renderExList();
+}
+function renderExList(){
+  const q=$('#q').value.trim().toLowerCase();
+  let list=[],title='';
+  if(q){list=all().filter(c=>(c.title+' '+c.body+' '+c.act+' '+c.src).toLowerCase().includes(q));title='Найдено: '+list.length}
+  else if(exTopic){list=all().filter(c=>c.t===exTopic);title=T[exTopic].name}
+  $('#topicGrid').hidden=!!q;
+  $('#listTitle').hidden=!title;$('#listTitle').textContent=title;
+  $('#exList').innerHTML=list.map(itemHTML).join('')||(q?'<p class="hint">Ничего не нашлось.</p>':'');
+}
+$('#q').addEventListener('input',renderExList);
+
+/* ---------- stash ---------- */
+let curStash='all';
+function renderStash(){
+  const ids=Object.keys(S.saved).filter(id=>MAP[id]);
+  const n=sid=>ids.filter(id=>S.saved[id].includes(sid)).length;
+  if(curStash!=='all'&&!S.stashes.find(s=>s.id===curStash))curStash='all';
+  $('#stashTabs').innerHTML='<button class="pill'+(curStash==='all'?' on':'')+'" data-st="all">Всё ('+ids.length+')</button>'+S.stashes.map(s=>'<button class="pill'+(curStash===s.id?' on':'')+'" data-st="'+esc(s.id)+'">'+esc(s.name)+' ('+n(s.id)+')</button>').join('')+'<button class="pill" data-a="addst">+ Подборка</button>';
+  $('#stashTools').innerHTML=curStash==='all'?'':'<button class="pill" data-a="renst">Переименовать</button>'+(curStash!=='s0'?'<button class="pill" data-a="delst">Удалить подборку</button>':'');
+  const list=ids.filter(id=>curStash==='all'||S.saved[id].includes(curStash)).map(id=>MAP[id]);
+  $('#stashList').innerHTML=list.map(itemHTML).join('')||'<p class="hint">Пока пусто. В ленте нажми «Сохранить» на карточке.</p>';
+  const read=Object.keys(S.seen).length;
+  $('#stashLead').textContent='Прочитано '+read+' из '+all().length+' · сохранено '+ids.length+' · на повторении '+Object.keys(S.srs).length;
+  $('#settings').innerHTML=
+  '<div class="item" style="cursor:default"><b>Цель в день</b><span>Сколько карточек прочитать для серии</span><div class="row" style="margin-top:8px">'+[3,5,10,15].map(g=>'<button class="pill'+(S.goal===g?' on':'')+'" data-goal="'+g+'">'+g+'</button>').join('')+'</div></div>'+
+  '<div class="item" style="cursor:default"><b>Ежедневное напоминание</b><span>Событие с будильником добавляется в календарь телефона — работает без интернета и без сервера</span><div class="row" style="margin-top:8px"><input type="time" id="remT" value="'+esc(S.remind)+'" style="width:auto"><button class="pill on" data-a="ics">Добавить в календарь</button></div></div>'+
+  '<div class="item" style="cursor:default"><b>Резервная копия</b><span>Данные хранятся только в этом браузере. Сохраняй копию, чтобы не потерять прогресс или перенести на другое устройство.</span><div class="row" style="margin-top:8px"><button class="pill" data-a="bcopy">Копировать</button><button class="pill" data-a="bdl">Скачать файл</button><button class="pill" data-a="brest">Восстановить</button></div></div>'+
+  '<div class="item" style="cursor:default"><b>Установить как приложение</b><span>iPhone: открой в Safari → «Поделиться» → «На экран Домой». Android: меню Chrome → «Установить приложение».</span></div>'+
+  (stored?'':'<p class="hint">Браузер не даёт сохранять данные на этой странице — прогресс пропадёт после закрытия.</p>');
+}
+function ics(){
+  const [h,m]=(S.remind||'08:00').split(':');const d=today().replace(/-/g,'');
+  const now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Zanachka//RU','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:zanachka-daily-'+Date.now()+'@zanachka','DTSTAMP:'+now,'DTSTART:'+d+'T'+h+m+'00','DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:Заначка — 5 минут','DESCRIPTION:Открой Заначку: прочитай карточки и пройди повторение.','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Заначка — 5 минут','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  download('zanachka-napominanie.ics',t,'text/calendar');
+  toast('Открой скачанный файл и добавь событие в календарь');
+}
+
+/* ---------- spaced repetition ---------- */
+function dueList(){const t=today();return Object.keys(S.srs).filter(id=>MAP[id]&&S.srs[id].d<=t).sort((a,b)=>S.srs[a].d<S.srs[b].d?-1:1)}
+function next(it,q){
+  let {e,i,r}=it;
+  if(q===0){return{e:Math.max(1.3,e-.2),i:0,r:0,d:today()}}
+  if(q===1){i=r===0?1:Math.max(1,Math.round(i*1.2));e=Math.max(1.3,e-.15)}
+  if(q===2){i=r===0?1:r===1?3:Math.round(i*e)}
+  if(q===3){i=r===0?3:r===1?6:Math.round(i*e*1.3);e+=.15}
+  i=Math.min(i,365);return{e,i,r:r+1,d:addDays(today(),i)};
+}
+const ivl=n=>n===0?'сегодня':n+' '+plural(n,'день','дня','дней');
+let rq=[],rShow=false,rDone=0,rAgain=new Set();
+function startReview(){rq=dueList();rShow=false;rDone=0;rAgain=new Set();renderReview()}
+function renderReview(){
+  const box=$('#rvBox');
+  const id=rq[0];
+  if(!id){
+    const ups=Object.values(S.srs).map(x=>x.d).filter(d=>d>today()).sort();
+    $('#rvLead').textContent=rDone?'Сессия завершена: '+rDone+' '+plural(rDone,'карточка','карточки','карточек')+'.':'Сейчас повторять нечего.';
+    box.innerHTML='<div class="card"><div class="big">'+(Object.keys(S.srs).length?'Готово':'Пусто')+'</div><p class="hint">'+(Object.keys(S.srs).length?'Следующее повторение: '+(ups[0]?ups[0].split('-').reverse().join('.'):'—')+'. Сохранённые карточки возвращаются через 1, 3, 7 и больше дней — так они остаются в памяти.':'Сохраняй карточки в ленте — на следующий день они появятся здесь.')+'</p>'+(Object.keys(S.srs).length?'<div class="bar"><button class="ghost" data-a="early">Повторить 5 заранее</button></div>':'<div class="bar"><a class="save" href="#feed" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;text-decoration:none;background:var(--acc);color:var(--accInk);font-weight:600">В ленту</a></div>')+'</div>';
+    renderTop();return;
+  }
+  const c=MAP[id],t=T[c.t]||T.mine,it=S.srs[id];
+  $('#rvLead').textContent='Осталось '+rq.length+'. Вспомни суть и как применить, потом открой ответ.';
+  box.innerHTML='<article class="card" data-id="'+esc(id)+'"><div class="chip"><i style="background:'+t.color+'"></i>'+esc(t.name)+'</div><h2>'+esc(c.title)+'</h2>'+
+  (rShow?'<p class="body">'+esc(c.body)+'</p>'+(c.act?'<div class="act"><b>Как применить</b>'+esc(c.act)+'</div>':'')+
+  '<div class="rate">'+['Забыл','Трудно','Помню','Легко'].map((l,q)=>'<button data-rate="'+q+'"'+(q===2?' class="g"':'')+'>'+l+'<small>'+ivl(next(it,q).i)+'</small></button>').join('')+'</div>'
+  :'<p class="hint">Попробуй сформулировать главную мысль вслух или про себя.</p><div class="bar"><button class="save" data-a="reveal">Показать ответ</button></div>')+'</article>';
+}
+function rate(q){
+  const id=rq.shift();if(!id)return;
+  S.srs[id]=next(S.srs[id],q);rDone++;
+  if(q===0&&!rAgain.has(id)){rAgain.add(id);rq.push(id)}
+  markRead(id);rShow=false;save();renderReview();
+}
+document.addEventListener('keydown',e=>{
+  if(view!=='review'||!$('#sheet').hidden||/INPUT|TEXTAREA/.test(document.activeElement.tagName)||!rq.length)return;
+  if(!rShow&&(e.key===' '||e.key==='Enter')){e.preventDefault();rShow=true;renderReview()}
+  else if(rShow&&/^[1-4]$/.test(e.key))rate(+e.key-1);
+});
+
+/* ---------- own cards ---------- */
+let editId=null;
+function renderAdd(){
+  $('#fT').innerHTML=TOPICS.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');
+  if(!editId)$('#fT').value='mine';
+  $('#mineList').innerHTML=S.custom.slice().reverse().map(c=>'<div class="item" style="cursor:default"><b>'+esc(c.title)+'</b><span>'+esc((T[c.t]||T.mine).name)+'</span><div class="row" style="margin-top:6px"><button class="pill" data-open="'+esc(c.id)+'">Открыть</button><button class="pill" data-edit="'+esc(c.id)+'">Изменить</button><button class="pill" data-del="'+esc(c.id)+'">Удалить</button></div></div>').join('')||'<p class="hint">Здесь появятся твои карточки.</p>';
+}
+$('#addForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v={t:$('#fT').value,title:$('#fTitle').value.trim(),body:$('#fBody').value.trim(),act:$('#fAct').value.trim(),src:$('#fSrc').value.trim()};
+  if(!v.title||!v.body)return;
+  if(editId){Object.assign(S.custom.find(c=>c.id===editId),v);toast('Карточка обновлена')}
+  else{const c=Object.assign({id:'u-'+Date.now().toString(36)},v);S.custom.push(c);reindex();setSaved(c.id,[S.stashes[0].id]);if(!S.topics.includes(c.t))S.topics.push(c.t);toast('Карточка добавлена в ленту и на повторение')}
+  reindex();save();resetForm();renderAdd();
+});
+function resetForm(){editId=null;$('#addForm').reset();$('#fT').value='mine';$('#addTitle').textContent='Своя карточка';$('#fSave').textContent='Сохранить карточку';$('#fCancel').hidden=true}
+$('#fCancel').onclick=()=>{resetForm()};
+
+/* ---------- clicks ---------- */
+let delArm=null;
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,[data-open]');if(!el)return;
+  const a=el.dataset.a,card=el.closest('[data-id]'),id=card&&card.dataset.id;
+  if(a==='save'&&id)quickSave(id);
+  else if(a==='copy'&&id){const c=MAP[id];copy(c.title+'\n\n'+c.body+(c.act?'\n\nКак применить: '+c.act:'')+(c.src?'\n\n— '+c.src:''))}
+  else if(a==='next'){feed.scrollBy({top:feed.clientHeight,behavior:'smooth'})}
+  else if(a==='close')closeSheet();
+  else if(a==='reshuffle'){S.salt++;S.seen={};save();buildFeed()}
+  else if(a==='newst'){const s=newStash($('#newSt').value);if(s){const id2=$('[data-a="stdone"]').dataset.for;const cur=$$('#panel .chk input:checked').map(x=>x.value).concat(s.id);stashSheet(id2);$$('#panel .chk input').forEach(x=>{if(cur.includes(x.value))x.checked=true})}}
+  else if(a==='stdone'){setSaved(el.dataset.for,$$('#panel .chk input:checked').map(x=>x.value));closeSheet()}
+  else if(a==='unsave'){setSaved(el.dataset.for,[]);closeSheet();toast('Убрано из заначки')}
+  else if(a==='reveal'){rShow=true;renderReview()}
+  else if(el.dataset.rate)rate(+el.dataset.rate);
+  else if(a==='early'){rq=Object.keys(S.srs).filter(x=>MAP[x]).sort((x,y)=>S.srs[x].d<S.srs[y].d?-1:1).slice(0,5);rShow=false;renderReview()}
+  else if(el.dataset.open){openSheet(cardHTML(MAP[el.dataset.open],'sheet'))}
+  else if(el.dataset.topic){exTopic=el.dataset.topic;$('#q').value='';renderExList();$('#listTitle').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(el.dataset.tog){const t=el.dataset.tog;S.topics=S.topics.includes(t)?S.topics.filter(x=>x!==t):S.topics.concat(t);save();renderExplore();feedDirty=true}
+  else if(el.dataset.st){curStash=el.dataset.st;renderStash()}
+  else if(a==='addst'){openSheet('<h2 style="font-size:26px;margin-bottom:12px">Новая подборка</h2><input id="stName" maxlength="40" placeholder="Например: К кредитному комитету"><div class="row" style="margin-top:12px"><button class="pill on" data-a="addstok">Создать</button><button class="pill" data-a="close">Отмена</button></div>');$('#stName').focus()}
+  else if(a==='addstok'){const s=newStash($('#stName').value);if(s){curStash=s.id;closeSheet();renderStash()}}
+  else if(a==='renst'){const s=S.stashes.find(x=>x.id===curStash);openSheet('<h2 style="font-size:26px;margin-bottom:12px">Переименовать</h2><input id="stName" maxlength="40" value="'+esc(s.name)+'"><div class="row" style="margin-top:12px"><button class="pill on" data-a="renok">Сохранить</button><button class="pill" data-a="close">Отмена</button></div>')}
+  else if(a==='renok'){const v=$('#stName').value.trim();if(v){S.stashes.find(x=>x.id===curStash).name=v.slice(0,40);save();closeSheet();renderStash()}}
+  else if(a==='delst'){openSheet('<h2 style="font-size:26px;margin-bottom:8px">Удалить подборку?</h2><p class="hint">Карточки останутся в других подборках. Если карточка была только здесь, она уйдёт из заначки и повторения.</p><div class="row" style="margin-top:12px"><button class="pill on" data-a="delok">Удалить</button><button class="pill" data-a="close">Отмена</button></div>')}
+  else if(a==='delok'){const sid=curStash;S.stashes=S.stashes.filter(x=>x.id!==sid);Object.keys(S.saved).forEach(k=>{const arr=S.saved[k].filter(x=>x!==sid);if(arr.length)S.saved[k]=arr;else{delete S.saved[k];delete S.srs[k]}});curStash='all';save();closeSheet();renderStash();renderTop()}
+  else if(el.dataset.goal){S.goal=+el.dataset.goal;save();renderStash();renderTop()}
+  else if(a==='ics'){S.remind=$('#remT').value||'08:00';save();ics()}
+  else if(a==='bcopy')copy(JSON.stringify(S));
+  else if(a==='bdl')download('zanachka-backup-'+today()+'.json',JSON.stringify(S),'application/json');
+  else if(a==='brest'){openSheet('<h2 style="font-size:26px;margin-bottom:8px">Восстановить</h2><p class="hint">Вставь текст резервной копии или выбери файл. Текущие данные будут заменены.</p><textarea id="bTxt" rows="6" style="margin:10px 0"></textarea><input type="file" id="bFile" accept=".json,application/json"><div class="row" style="margin-top:12px"><button class="pill on" data-a="brestok">Восстановить</button><button class="pill" data-a="close">Отмена</button></div>');$('#bFile').onchange=ev=>{const f=ev.target.files[0];if(f)f.text().then(t=>$('#bTxt').value=t)}}
+  else if(a==='brestok'){try{const o=JSON.parse($('#bTxt').value);if(!o||typeof o!=='object'||!o.saved||!o.srs)throw 0;S=Object.assign(defaults(),o);save();reindex();closeSheet();route();toast('Данные восстановлены')}catch(err){toast('Не получилось прочитать копию')}}
+  else if(el.dataset.edit){const c=S.custom.find(x=>x.id===el.dataset.edit);editId=c.id;$('#fT').value=c.t;$('#fTitle').value=c.title;$('#fBody').value=c.body;$('#fAct').value=c.act||'';$('#fSrc').value=c.src||'';$('#addTitle').textContent='Изменить карточку';$('#fSave').textContent='Сохранить изменения';$('#fCancel').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
+  else if(el.dataset.del){const d=el.dataset.del;if(delArm===d){S.custom=S.custom.filter(x=>x.id!==d);delete S.saved[d];delete S.srs[d];delete S.seen[d];reindex();save();delArm=null;renderAdd();renderTop();toast('Карточка удалена')}else{delArm=d;el.textContent='Точно удалить?';setTimeout(()=>{if(delArm===d){delArm=null;if(el.isConnected)el.textContent='Удалить'}},3000)}}
+  else if(a==='onbStart'){S.topics=$$('#panel .chk input:checked').map(x=>x.value).concat('mine');if(S.topics.length<2)S.topics=TOPICS.map(t=>t.id);S.onboarded=true;save();closeSheet();buildFeed()}
+});
+
+/* ---------- routing ---------- */
+let view='feed',feedDirty=false;
+const VIEWS=['feed','explore','review','stash','add'];
+function route(){
+  const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'feed';
+  VIEWS.forEach(v=>$('#v-'+v).hidden=v!==view);
+  $$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+  if(view==='feed'){if(feedDirty||!feed.children.length){feedDirty=false;buildFeed()}}
+  if(view==='explore')renderExplore();
+  if(view==='stash')renderStash();
+  if(view==='review')startReview();
+  if(view==='add')renderAdd();
+  if(view!=='feed')window.scrollTo(0,0);
+  renderTop();
+}
+window.addEventListener('hashchange',route);
+route();
+
+if(!S.onboarded){
+  openSheet('<h2 style="font-size:30px;margin-bottom:8px">Что тебе интересно?</h2><p class="hint" style="margin-bottom:8px">'+CARDS.length+' карточек по '+(TOPICS.length-1)+' темам. Темы можно поменять в любой момент.</p>'+
+  TOPICS.filter(t=>t.id!=='mine').map(t=>'<label class="chk"><input type="checkbox" value="'+t.id+'" checked>'+esc(t.name)+'</label>').join('')+
+  '<div class="row" style="margin-top:14px"><button class="pill on" data-a="onbStart">Начать</button></div>');
+}
+
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
